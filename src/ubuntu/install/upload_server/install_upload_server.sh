@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -ex
 
-VERSION="1.0.0"
+VERSION="1.0.1"
 
 ARCH=$(arch | sed 's/aarch64/arm64/g' | sed 's/x86_64/amd64/g')
 
