@@ -18,15 +18,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: core-ubuntu-focal
-            base: ubuntu:20.04
-            bg: bg_focal.png
           - name: core-ubuntu-jammy
             base: ubuntu:22.04
             bg: bg_jammy.png
           - name: core-ubuntu-noble
             base: ubuntu:24.04
             bg: bg_noble.png
+          - name: core-ubuntu-resolute
+            base: ubuntu:26.04
+            bg: bg_resolute.png
     steps:
       -
         name: Checkout
