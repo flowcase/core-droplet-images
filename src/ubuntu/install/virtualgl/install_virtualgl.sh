@@ -1,38 +1,73 @@
-BUILD_ARCH=$(uname -p)
+download_rpm() {
+  if [[ "${BUILD_ARCH}" =~ ^aarch64$ ]] ; then
+    url=https://github.com/VirtualGL/virtualgl/releases/download/${version}/VirtualGL-${version}.aarch64.rpm
+  else
+    url=https://github.com/VirtualGL/virtualgl/releases/download/${version}/VirtualGL-${version}.x86_64.rpm
+  fi
 
-if [ "$DISTRO" = "ubuntu" ]; then
-  #install virtualgl
-  #wget https://sourceforge.net/projects/virtualgl/files/2.6.95%20%283.0rc1%29/virtualgl_2.6.95_amd64.deb -P /tmp
+  wget -O "$virtualgl_rpm" "$url"
+}
 
+cleanup_rpm() {
+  rm "$virtualgl_rpm"
+}
+
+set -e
+
+version=3.1.5
+virtualgl_deb=/tmp/virtualgl.deb
+virtualgl_rpm=/tmp/virtualgl.rpm
+
+BUILD_ARCH=$(arch)
+
+if command -v apt-get &>/dev/null; then
   if [[ "${BUILD_ARCH}" =~ ^aarch64$ ]] ; then
     apt-get update && apt-get install -y --no-install-recommends \
         libxau6 libxdmcp6 libxcb1 libxext6 libx11-6
     apt-get update && apt-get install -y --no-install-recommends \
         libglvnd0 libgl1 libglx0 libegl1 libgles2
 
-    dpkg -i $INST_SCRIPTS/virtualgl/virtualgl_*arm64.deb
+    wget -O "$virtualgl_deb" https://github.com/VirtualGL/virtualgl/releases/download/${version}/virtualgl_${version}_arm64.deb
   else
     dpkg --add-architecture i386
-    apt-get update && apt-get install -y --no-install-recommends \
-        libxau6 libxau6:i386 \
-        libxdmcp6 libxdmcp6:i386 \
-        libxcb1 libxcb1:i386 \
-        libxext6 libxext6:i386 \
-        libx11-6 libx11-6:i386
-    apt-get update && apt-get install -y --no-install-recommends \
+    apt-get update
+    if ! apt-get install -y --no-install-recommends \
         libglvnd0 libglvnd0:i386 \
         libgl1 libgl1:i386 \
         libglx0 libglx0:i386 \
         libegl1 libegl1:i386 \
-        libgles2 libgles2:i386
+        libgles2 libgles2:i386 \
+        libxau6 libxau6:i386 \
+        libxdmcp6 libxdmcp6:i386 \
+        libxcb1 libxcb1:i386 \
+        libxext6 libxext6:i386 \
+        libx11-6 libx11-6:i386; then
+      echo "WARNING: 32-bit (i386) GL libraries are not currently installable; \
+continuing with amd64-only GL (no 32-bit OpenGL support under VirtualGL)." >&2
+      apt-get install -y --no-install-recommends \
+          libxau6 libxdmcp6 libxcb1 libxext6 libx11-6 \
+          libglvnd0 libgl1 libglx0 libegl1 libgles2
+    fi
 
-    if ! grep -q "24.04" /etc/os-release; then
+    if [[ "$DISTRO" = "ubuntu" ]] && ! grep -q "24.04" /etc/os-release; then
       add-apt-repository ppa:kisak/turtle
       apt full-upgrade -y
     fi
-    dpkg -i $INST_SCRIPTS/virtualgl/virtualgl_*amd64.deb
+    wget -O "$virtualgl_deb"  https://github.com/VirtualGL/virtualgl/releases/download/${version}/virtualgl_${version}_amd64.deb
   fi
 
-  apt install -f -y
-  rm -rf $INST_SCRIPTS/virtualgl/
+  apt-get install -y "$virtualgl_deb"
+  rm "$virtualgl_deb"
 fi
+
+if [[ "$DISTRO" =~ ^opensuse ]]; then
+  download_rpm
+  zypper --no-gpg-checks install -y "$virtualgl_rpm"
+  cleanup_rpm
+elif command -v dnf &>/dev/null; then
+  download_rpm
+  dnf install -y "$virtualgl_rpm"
+  cleanup_rpm
+fi
+
+rm -rf $INST_SCRIPTS/virtualgl/
