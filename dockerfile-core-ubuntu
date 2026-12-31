@@ -48,6 +48,10 @@ RUN bash $INST_SCRIPTS/fonts/install_custom_fonts.sh && rm -rf $INST_SCRIPTS/fon
 ### Install xfce UI
 COPY ./src/ubuntu/install/xfce $INST_SCRIPTS/xfce/
 RUN bash $INST_SCRIPTS/xfce/install_xfce_ui.sh && rm -rf $INST_SCRIPTS/xfce/
+
+### Install XFCE Touch Fix
+COPY ./src/ubuntu/install/xfce_touch_fix $INST_SCRIPTS/xfce_touch_fix/
+RUN bash $INST_SCRIPTS/xfce_touch_fix/install_xfce_touch_fix.sh && rm -rf $INST_SCRIPTS/xfce_touch_fix/
 ADD ./src/$DISTRO/xfce/.config/ $HOME/.config/
 RUN mkdir -p /usr/share/extra/backgrounds/
 RUN mkdir -p /usr/share/extra/icons/
